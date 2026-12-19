@@ -9,7 +9,7 @@ Educational ATM and personal banking simulator. No real money, payment processin
 - Checking and savings demo accounts, deposits, withdrawals and simulated external and internal transfers.
 - Shared daily outgoing limit of TRY 25,000; integer minor-unit calculations.
 - Loan payment estimator, virtual card freeze state, transaction search, TXT receipts and CSV statements.
-- Seven-day activity chart, session notifications, persistent theme and partial Turkish/English interface.
+- Seven-day activity chart, session notifications, persistent theme and Turkish/English interface with localized transaction feedback, history and CSV headers.
 
 ## Run locally
 
@@ -35,7 +35,7 @@ Node.js 22 recommended. GitHub Actions runs core tests and syntax checks.
 
 ## Limitations
 
-Browser localStorage is editable and is not a secure ledger. Transfers do not reach real recipients. Card freeze is a UI simulation. Loan estimates exclude fees and taxes. Dynamic messages are currently Turkish. No real credentials or personal financial information should be entered.
+Browser localStorage is editable and is not a secure ledger. Transfers do not reach real recipients. Card freeze is a UI simulation. Loan estimates exclude fees and taxes. Some receipt text and previously displayed notifications remain Turkish. No real credentials or personal financial information should be entered.
 
 ## Author
 
@@ -55,7 +55,7 @@ The application is static and can be hosted on GitHub Pages. Enable Pages in rep
 
 [Download desktop and mobile screenshots from the successful Chromium run](https://github.com/cavusogluercument/cashmachineapplication/actions/runs/50512179141/artifacts/17319650994).
 
-To publish fresh screenshots into the repository, open Actions → Browser tests → Run workflow on main. The workflow commits screenshots only after all browser tests pass.
+Fresh screenshots are configured to publish automatically after successful main-branch browser tests; manual runs are also supported. The workflow commits screenshots only after all browser tests pass.
 
 ## Validation baseline
 
@@ -64,3 +64,13 @@ To publish fresh screenshots into the repository, open Actions → Browser tests
 - Verified baseline: `1bdc8953ba9616c3caccc60c097e12ffb2a832f2`.
 
 This is a browser-only educational simulation, not a real banking service.
+
+## Browser tests locally
+
+```bash
+npm install --no-save --package-lock=false @playwright/test@1.56.1
+npx playwright install chromium
+npx playwright test
+```
+
+The suite includes a fourth test for English feedback and persisted language preference; its latest result is pending verification.
