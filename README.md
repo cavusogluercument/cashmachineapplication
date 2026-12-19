@@ -7,6 +7,10 @@ A responsive, browser-only educational banking simulator with an original E&C id
 
 [Open live demo](https://cavusogluercument.github.io/cashmachineapplication/)
 
+## Release candidate
+
+Current package version: `2.0.0-rc.1`. Verified regression baseline: [Banking #71](https://github.com/cavusogluercument/cashmachineapplication/actions/runs/50516020757) and [Browser #49](https://github.com/cavusogluercument/cashmachineapplication/actions/runs/50516020676), both successful. The final GitHub Release has not yet been published.
+
 ## Features
 
 - Checking and savings accounts, combined balances, deposits, withdrawals and simulated transfers with confirmation.
