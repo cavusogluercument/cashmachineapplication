@@ -6,7 +6,7 @@ Educational ATM and personal banking simulator. No real money, payment processin
 
 ## Features
 
-- Checking and savings demo accounts, deposits, withdrawals and simulated external transfers.
+- Checking and savings demo accounts, deposits, withdrawals and simulated external and internal transfers.
 - Shared daily outgoing limit of TRY 25,000; integer minor-unit calculations.
 - Loan payment estimator, virtual card freeze state, transaction search, TXT receipts and CSV statements.
 - Seven-day activity chart, session notifications, persistent theme and partial Turkish/English interface.
@@ -40,3 +40,13 @@ Browser localStorage is editable and is not a secure ledger. Transfers do not re
 ## Author
 
 Ercüment Çavuşoğlu
+
+## Browser testing and screenshots
+
+[![Browser tests](https://github.com/cavusogluercument/cashmachineapplication/actions/workflows/browser.yml/badge.svg)](https://github.com/cavusogluercument/cashmachineapplication/actions/workflows/browser.yml)
+
+Chromium integration tests cover deposits, internal transfers, account switching, card state persistence and mobile overflow. Desktop and mobile screenshots are uploaded as the `banking-screenshots` artifact when generated. See the [workflow runs](https://github.com/cavusogluercument/cashmachineapplication/actions/workflows/browser.yml).
+
+## Deployment
+
+The application is static and can be hosted on GitHub Pages. Enable Pages in repository Settings, choose Deploy from a branch, and select main / (root). Deployment is not yet verified.
