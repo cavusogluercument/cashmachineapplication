@@ -2,10 +2,11 @@ import {parseAmount,nextBalance,loanPayment} from './bank-core.mjs';
 const $ = id => document.getElementById(id);
 const money = n => new Intl.NumberFormat('tr-TR',{style:'currency',currency:'TRY'}).format(n/100);
 const initial = () => ({balance:10000000,history:[]});
+const validState=s=>s&&Number.isSafeInteger(s.balance)&&s.balance>=0&&Array.isArray(s.history)&&s.history.every(t=>t&&typeof t.label==='string'&&Number.isSafeInteger(t.amount)&&t.amount>0&&typeof t.date==='string'&&Number.isFinite(Date.parse(t.date)));
 let account='checking';
 const key=()=>account==='checking'?'ec-bank-v2':'ec-bank-savings-v2';
 let state=initial();
-try { const saved=JSON.parse(localStorage.getItem(key())); if(saved && Number.isSafeInteger(saved.balance) && saved.balance>=0 && Array.isArray(saved.history)) state=saved; } catch {}
+try { const saved=JSON.parse(localStorage.getItem(key())); if(validState(saved)) state=saved; } catch {}
 function render(){
  renderAnalytics();
  const income=state.history.filter(t=>t.label==='Para yatırma').reduce((a,t)=>a+t.amount,0);const expense=state.history.filter(t=>t.label!=='Para yatırma').reduce((a,t)=>a+t.amount,0);$('income').textContent=money(income);$('expense').textContent=money(expense);$('income-bar').value=income/(income+expense||1);$('expense-bar').value=expense/(income+expense||1);
@@ -20,7 +21,7 @@ $('transaction').addEventListener('submit',e=>{
  if(kind==='internal'&&amount!==null){internalTransfer(amount);return;}
  if(amount===null){$('status').textContent='Geçerli bir tutar girin.';return;}
  if(kind==='transfer'&&!/^[A-Za-z0-9-]{4,30}$/.test($('recipient').value.trim())){$('status').textContent='Geçerli demo alıcı kodu girin.';return;}
- const today=new Date().toDateString();let other=[];try{const saved=JSON.parse(localStorage.getItem(account==='checking'?'ec-bank-savings-v2':'ec-bank-v2'));if(Array.isArray(saved?.history))other=saved.history;}catch{}
+ const today=new Date().toDateString();let other=[];try{const saved=JSON.parse(localStorage.getItem(account==='checking'?'ec-bank-savings-v2':'ec-bank-v2'));if(validState(saved))other=saved.history;}catch{}
  const spent=[...state.history,...other].filter(t=>t.label!=='Para yatırma'&&new Date(t.date).toDateString()===today).reduce((a,t)=>a+t.amount,0);
  let next;try{next=nextBalance(state.balance,amount,kind,spent);}catch(e){$('status').textContent=e.message==='Daily limit'?'Günlük işlem limiti aşıldı.':'Geçersiz tutar veya yetersiz bakiye.';return;}
  const updated={balance:next,history:[{label:deposit?'Para yatırma':kind==='transfer'?'Transfer: '+$('recipient').value.trim():'Para çekme',amount,date:new Date().toISOString()},...state.history]};
@@ -38,11 +39,11 @@ let frozen=false;try{frozen=localStorage.getItem('ec-card-frozen')==='true';}cat
 function renderCard(){$('card-status').textContent=frozen?'Kart donduruldu':'Kart aktif';}
 $('freeze').onclick=()=>{try{localStorage.setItem('ec-card-frozen',String(!frozen));frozen=!frozen;renderCard();notify(frozen?'Kart donduruldu':'Kart yeniden açıldı');}catch{$('card-status').textContent='Kart durumu kaydedilemedi.';}};
 renderCard();
-$('csv').onclick=()=>{const cell=v=>'"'+String(v).replace(/"/g,'""')+'"';const csv=['Tarih,Islem,Tutar TRY',...state.history.map(t=>[cell(t.date),cell(t.label), (t.amount/100).toFixed(2)].join(','))].join('\r\n');const url=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='ec-demo-ekstre.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+$('csv').onclick=()=>{const cell=v=>'"'+String(v).replace(/^[=+@\-\t\r]/,"'const cell=v=>'"'+String(v).replace(/"/g,'""')+'"';").replace(/"/g,'""')+'"';const csv=['Tarih,Islem,Tutar TRY',...state.history.map(t=>[cell(t.date),cell(t.label), (t.amount/100).toFixed(2)].join(','))].join('\r\n');const url=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='ec-demo-ekstre.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 
 $('reset').onclick=()=>{if(!confirm('Tüm demo işlemleri silinsin mi?'))return;try{localStorage.setItem('ec-bank-v2',JSON.stringify(initial()));localStorage.setItem('ec-bank-savings-v2',JSON.stringify({balance:0,history:[]}));localStorage.removeItem('ec-card-frozen');state=account==='checking'?initial():{balance:0,history:[]};frozen=false;$('filter').value='';$('status').textContent='';$('quote').textContent='';render();renderCard();$('notice').textContent='Demo verileri sıfırlandı.';}catch{$('notice').textContent='Sıfırlama tamamlanamadı.';}};
 
-$('account').onchange=()=>{account=$('account').value;state=account==='checking'?initial():{balance:0,history:[]};try{const saved=JSON.parse(localStorage.getItem(key()));if(saved&&Number.isSafeInteger(saved.balance)&&saved.balance>=0&&Array.isArray(saved.history))state=saved;}catch{}$('filter').value='';$('status').textContent='';render();};
+$('account').onchange=()=>{account=$('account').value;state=account==='checking'?initial():{balance:0,history:[]};try{const saved=JSON.parse(localStorage.getItem(key()));if(validState(saved))state=saved;}catch{}$('filter').value='';$('status').textContent='';render();};
 try{document.body.classList.toggle('dark',localStorage.getItem('ec-theme')==='dark');}catch{}
 $('theme').onclick=()=>{const dark=document.body.classList.toggle('dark');try{localStorage.setItem('ec-theme',dark?'dark':'light');}catch{}};
 
@@ -60,7 +61,7 @@ function internalTransfer(amount){
  try{
  const oldSource=localStorage.getItem(key()),oldTarget=localStorage.getItem(otherKey);
  const target=oldTarget?JSON.parse(oldTarget):(account==='checking'?{balance:0,history:[]}:initial());
- if(!Number.isSafeInteger(target.balance)||target.balance<0||!Array.isArray(target.history))throw Error('Invalid target');
+ if(!validState(target))throw Error('Invalid target');
  const today=new Date().toDateString();
  const spent=[...state.history,...target.history].filter(t=>t.label!=='Para yatırma'&&new Date(t.date).toDateString()===today).reduce((a,t)=>a+t.amount,0);
  const next=nextBalance(state.balance,amount,'transfer',spent);
