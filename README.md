@@ -1,41 +1,42 @@
-# cashmachineapplication
+# E&C Digital Banking
 
-ENG
+Educational ATM and personal banking simulator. No real money, payment processing or authentication.
 
-This project includes an ATM simulation developed using HTML, CSS and JavaScript languages. Its main purpose is to enable users to log in and perform transactions such as withdrawals, deposits and credit withdrawals through their accounts.
+[![Banking tests](https://github.com/cavusogluercument/cashmachineapplication/actions/workflows/ci.yml/badge.svg)](https://github.com/cavusogluercument/cashmachineapplication/actions/workflows/ci.yml)
 
-Features
+## Features
 
-User Login: Possibility to login to the system with a defined username and password.
+- Checking and savings demo accounts, deposits, withdrawals and simulated external transfers.
+- Shared daily outgoing limit of TRY 25,000; integer minor-unit calculations.
+- Loan payment estimator, virtual card freeze state, transaction search, TXT receipts and CSV statements.
+- Seven-day activity chart, session notifications, persistent theme and partial Turkish/English interface.
 
-Withdrawal: Ability to withdraw a certain amount from the account.
+## Run locally
 
-Deposit: Ability to deposit a certain amount into the account.
+Requires a local HTTP server because the app uses ES modules.
 
-Credit Withdrawal: Ability to withdraw credit within a certain credit limit.
+```bash
+python -m http.server 8000
+```
 
-User Information
+Open http://localhost:8000 and enter the demo account. No credentials required.
 
-Username: Ercu
+## Tests
 
-Password 2929
+```bash
+npm test
+```
 
+Node.js 22 recommended. GitHub Actions runs core tests and syntax checks.
 
-TR
+## Architecture
 
-Bu proje, HTML, CSS ve JavaScript dilleri kullanılarak geliştirilen bir ATM simülasyonunu içermektedir. Temel amacı, kullanıcıların giriş yaparak hesapları üzerinden para çekme, para yatırma ve kredi çekme gibi işlemleri gerçekleştirebilmelerini sağlamaktır.
+`index.html` — interface; `style.css` — responsive styling; `app.js` — browser state and UI; `bank-core.mjs` — pure financial calculations; `tests/` — unit tests.
 
-Özellikler
-Kullanıcı Girişi: Sisteme tanımlı kullanıcı adı ve şifre ile giriş yapma imkanı.
+## Limitations
 
-Para Çekme: Hesaptan belirli bir miktarı çekme özelliği.
+Browser localStorage is editable and is not a secure ledger. Transfers do not reach real recipients. Card freeze is a UI simulation. Loan estimates exclude fees and taxes. Dynamic messages are currently Turkish. No real credentials or personal financial information should be entered.
 
-Para Yatırma: Hesaba belirli bir miktarı yatırma özelliği.
+## Author
 
-Kredi Çekme: Belirli bir kredi limiti dahilinde kredi çekme imkanı.
-
-Kullanıcı Bilgileri
-
-Kullanıcı Adı: Ercu
-
-Şifre: 2929
+Ercüment Çavuşoğlu
