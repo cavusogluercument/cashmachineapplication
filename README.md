@@ -50,3 +50,17 @@ Chromium integration tests cover deposits, internal transfers, account switching
 ## Deployment
 
 The application is static and can be hosted on GitHub Pages. Enable Pages in repository Settings, choose Deploy from a branch, and select main / (root). Deployment is not yet verified.
+
+## Verified demo screenshots
+
+[Download desktop and mobile screenshots from the successful Chromium run](https://github.com/cavusogluercument/cashmachineapplication/actions/runs/50512179141/artifacts/17319650994).
+
+To publish fresh screenshots into the repository, open Actions → Browser tests → Run workflow on main. The workflow commits screenshots only after all browser tests pass.
+
+## Validation baseline
+
+- 9 unit tests passed and JavaScript syntax check passed.
+- 3 Chromium tests passed, including mobile overflow and persistence.
+- Verified baseline: `1bdc8953ba9616c3caccc60c097e12ffb2a832f2`.
+
+This is a browser-only educational simulation, not a real banking service.
