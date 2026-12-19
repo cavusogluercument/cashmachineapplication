@@ -9,7 +9,13 @@ test('demo banking workflow',async({page})=>{
  await page.locator('#type').selectOption('internal');
  await page.locator('#amount').fill('50');
  await page.locator('#transaction button').click();
+ await expect(page.locator('#transfer-review')).toBeVisible();
+ await page.locator('#review-cancel').click();
+ await expect(page.locator('#combined-total')).toContainText('100.100');
+ await page.locator('#transaction button').click();
+ await page.locator('#review-confirm').click();
  await expect(page.locator('#status')).toContainText('Virman tamamlandı');
+ await expect(page.locator('#combined-total')).toContainText('100.100');
  await page.locator('#account').selectOption('savings');
  await expect(page.locator('#balance')).toContainText('50,00');
  await page.locator('#freeze').click();
