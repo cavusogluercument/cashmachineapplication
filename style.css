@@ -78,3 +78,21 @@ body.dark .eyebrow{background:#153e43;color:#74e0d2}
 body.dark .visual-caption{color:#6fa9aa}
 @media(max-width:850px){#welcome.welcome-shell{grid-template-columns:1fr;gap:12px}.welcome-visual{min-height:340px}.floating-stat{right:2%}.welcome-copy h1{max-width:620px}}
 @media(max-width:520px){header{padding:12px 16px}.brand img{width:42px;height:42px}.brand strong{font-size:20px}.brand small{font-size:8px;letter-spacing:1px}main{padding:0 14px;margin:25px auto}#welcome.welcome-shell{padding:28px 22px;border-radius:22px;min-height:auto}.welcome-copy h1{font-size:39px;letter-spacing:-1.6px}.welcome-description{font-size:14px}.welcome-visual{min-height:285px}.welcome-visual:before{width:250px;height:250px}.hero-card{width:min(92%,330px);padding:20px 22px}.hero-card-number{font-size:15px}.orbit-one{width:300px;height:200px}.orbit-two{width:320px;height:230px}.floating-stat{bottom:2px;right:0;padding:10px 12px}.visual-caption{top:0;right:0}}
+
+/* Landing layout hardening: keep the hero as a two-column composition */
+#welcome.welcome-shell{display:grid!important;grid-template-columns:minmax(0,1.08fr) minmax(340px,.92fr)!important;max-width:1160px!important;width:100%!important;min-height:540px!important;align-items:center!important}
+#welcome.welcome-shell>.welcome-copy,#welcome.welcome-shell>.welcome-visual{min-width:0!important;width:100%!important}
+#welcome.welcome-shell>.welcome-visual{display:grid!important;position:relative!important;min-height:410px!important;place-items:center!important;overflow:visible!important}
+#welcome .hero-card{display:flex!important;width:min(100%,370px)!important;min-height:225px!important;aspect-ratio:1.62!important;flex-direction:column!important;justify-content:space-between!important;padding:25px 27px!important;border-radius:22px!important;color:#fff!important;background:radial-gradient(circle at 90% 12%,#45d5c955,transparent 35%),linear-gradient(130deg,#0a1c31,#153d55 58%,#087e82)!important;box-shadow:0 28px 55px #10263e38!important;transform:rotate(-7deg)!important}
+#welcome .hero-card-top,#welcome .hero-card-bottom{display:flex!important;align-items:center!important;justify-content:space-between!important}
+#welcome .hero-card-top img{width:42px!important;height:42px!important}
+#welcome .hero-chip{width:39px!important;height:29px!important;border-radius:7px!important;background:linear-gradient(135deg,#f4e6b8,#b79a5c)!important}
+#welcome .hero-card-number{font-size:18px!important;letter-spacing:2px!important;color:white!important}
+#welcome .hero-card-bottom{font-size:10px!important;color:#e2f3f1!important}
+#welcome .floating-stat{position:absolute!important;right:-2px!important;bottom:18px!important;display:flex!important;align-items:center!important;gap:12px!important;padding:14px 18px!important;border:1px solid #e6eef1!important;border-radius:15px!important;background:#ffffffed!important;box-shadow:0 14px 35px #10263e17!important}
+#welcome .visual-caption{position:absolute!important;top:12px!important;right:4px!important}
+.brand{color:#fff!important;text-decoration:none!important}
+.brand span{display:flex!important;align-items:baseline!important;gap:8px!important}
+.brand small{color:#9bb8ca!important}
+@media(max-width:850px){#welcome.welcome-shell{grid-template-columns:1fr!important;gap:12px!important}#welcome .welcome-visual{min-height:340px!important}}
+@media(max-width:520px){#welcome.welcome-shell{grid-template-columns:minmax(0,1fr)!important;padding:28px 22px!important}#welcome .welcome-visual{min-height:285px!important}#welcome .hero-card{width:min(92%,330px)!important;min-height:200px!important;padding:20px 22px!important}#welcome .hero-card-number{font-size:15px!important}}
