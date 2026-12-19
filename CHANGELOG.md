@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.0.0-rc.1
+
+- Original E&C logo, premium landing and responsive dashboard.
+- Combined account balances and quick transaction actions.
+- Transfer confirmation and cancellation.
+- Individual digital receipt previews and TXT downloads.
+- Demo card renewal and frozen-state styling.
+- Spending categories, per-account monthly budgets and six-month reports.
+- Expanded Chromium regression suite and automated screenshot generation.
+- Validation: Banking tests #71 and Browser tests #49 passed for commit 6a2cb7a.
+- Known limitations: legacy internal deposits may appear as income; localStorage is not a secure or atomic ledger.
+
 ## 2.0.0-beta.1
 
 - Modern E&C Digital Banking interface and demo entry.
