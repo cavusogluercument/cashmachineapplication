@@ -1,0 +1,10 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {parseAmount,nextBalance,loanPayment} from '../bank-core.mjs';
+test('exact minor units',()=>{assert.equal(parseAmount('12,34'),1234);assert.equal(parseAmount('0.01'),1);});
+test('reject invalid amounts',()=>{for(const v of ['0','-1','NaN','1e3','1.234','Infinity',''])assert.equal(parseAmount(v),null);});
+test('deposit and withdrawal',()=>{assert.equal(nextBalance(1000,500,'deposit'),1500);assert.equal(nextBalance(1000,500,'withdraw'),500);});
+test('reject overdraft',()=>assert.throws(()=>nextBalance(100,101,'withdraw')));
+test('daily limit',()=>{assert.equal(nextBalance(3000000,100,'transfer',2499900),2999900);assert.throws(()=>nextBalance(3000000,101,'transfer',2499900));});
+test('invalid operation',()=>assert.throws(()=>nextBalance(100,1,'unknown')));
+test('zero interest',()=>assert.equal(loanPayment(1200,12,0),100));
+test('positive interest',()=>assert.ok(Math.abs(loanPayment(1000,12,.01)-88.8487886783)<.0001));
+test('invalid loan',()=>assert.throws(()=>loanPayment(1000,0,.01)));
