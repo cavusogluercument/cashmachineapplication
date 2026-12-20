@@ -35,3 +35,16 @@ test('desktop screenshot',async({page})=>{
  await expect(page.locator('#balance')).toContainText('100.000');
  await page.screenshot({path:'screenshots/desktop.png',fullPage:true});
 });
+
+test('English language and persistence',async({page})=>{
+ await page.goto('/');
+ await page.locator('#login button').click();
+ await page.locator('#language').click();
+ await expect(page.locator('html')).toHaveAttribute('lang','en');
+ await page.locator('#amount').fill('100');
+ await page.locator('#transaction button').click();
+ await expect(page.locator('#status')).toContainText('Transaction completed');
+ await expect(page.locator('#history')).toContainText('Deposit');
+ await page.reload();
+ await expect(page.locator('html')).toHaveAttribute('lang','en');
+});
