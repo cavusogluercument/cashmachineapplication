@@ -17,6 +17,7 @@ $('logout').onclick=()=>{$('dashboard').hidden=true;$('welcome').hidden=false;};
 $('transaction').addEventListener('submit',e=>{
  e.preventDefault();
  const amount=parseAmount($('amount').value);const kind=$('type').value;const deposit=kind==='deposit';
+ if(kind==='internal'&&amount!==null){internalTransfer(amount);return;}
  if(amount===null){$('status').textContent='Geçerli bir tutar girin.';return;}
  if(kind==='transfer'&&!/^[A-Za-z0-9-]{4,30}$/.test($('recipient').value.trim())){$('status').textContent='Geçerli demo alıcı kodu girin.';return;}
  const today=new Date().toDateString();let other=[];try{const saved=JSON.parse(localStorage.getItem(account==='checking'?'ec-bank-savings-v2':'ec-bank-v2'));if(Array.isArray(saved?.history))other=saved.history;}catch{}
@@ -53,3 +54,22 @@ const translatedNodes=[];const walker=document.createTreeWalker(document.body,No
 let language='tr';try{language=localStorage.getItem('ec-language')==='en'?'en':'tr';}catch{}
 function applyLanguage(){document.documentElement.lang=language;$('language').textContent=language==='tr'?'EN':'TR';for(const {node,original} of translatedNodes)node.nodeValue=language==='en'?translations[original]:original;}
 $('language').onclick=()=>{language=language==='tr'?'en':'tr';try{localStorage.setItem('ec-language',language);}catch{}applyLanguage();};applyLanguage();
+
+function internalTransfer(amount){
+ const otherKey=account==='checking'?'ec-bank-savings-v2':'ec-bank-v2';
+ try{
+ const oldSource=localStorage.getItem(key()),oldTarget=localStorage.getItem(otherKey);
+ const target=oldTarget?JSON.parse(oldTarget):(account==='checking'?{balance:0,history:[]}:initial());
+ if(!Number.isSafeInteger(target.balance)||target.balance<0||!Array.isArray(target.history))throw Error('Invalid target');
+ const today=new Date().toDateString();
+ const spent=[...state.history,...target.history].filter(t=>t.label!=='Para yatırma'&&new Date(t.date).toDateString()===today).reduce((a,t)=>a+t.amount,0);
+ const next=nextBalance(state.balance,amount,'transfer',spent);
+ const incoming=nextBalance(target.balance,amount,'deposit');
+ const date=new Date().toISOString();
+ const source={balance:next,history:[{label:'Virman çıkışı',amount,date},...state.history]};
+ const destination={balance:incoming,history:[{label:'Para yatırma',amount,date},...target.history]};
+ localStorage.setItem(otherKey,JSON.stringify(destination));
+ try{localStorage.setItem(key(),JSON.stringify(source));}catch(e){if(oldTarget===null)localStorage.removeItem(otherKey);else localStorage.setItem(otherKey,oldTarget);throw e;}
+ state=source;render();notify('Virman tamamlandı: '+money(amount));$('status').textContent='Virman tamamlandı.';$('transaction').reset();$('recipient-field').hidden=true;
+ }catch(e){$('status').textContent='Virman gerçekleştirilemedi: bakiye, limit veya kayıt hatası.';}
+}
