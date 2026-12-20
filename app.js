@@ -7,6 +7,7 @@ const key=()=>account==='checking'?'ec-bank-v2':'ec-bank-savings-v2';
 let state=initial();
 try { const saved=JSON.parse(localStorage.getItem(key())); if(saved && Number.isSafeInteger(saved.balance) && saved.balance>=0 && Array.isArray(saved.history)) state=saved; } catch {}
 function render(){
+ renderAnalytics();
  const income=state.history.filter(t=>t.label==='Para yatırma').reduce((a,t)=>a+t.amount,0);const expense=state.history.filter(t=>t.label!=='Para yatırma').reduce((a,t)=>a+t.amount,0);$('income').textContent=money(income);$('expense').textContent=money(expense);$('income-bar').value=income/(income+expense||1);$('expense-bar').value=expense/(income+expense||1);
  $('balance').textContent=money(state.balance);
  $('history').replaceChildren(...state.history.filter(t=>t.label.toLocaleLowerCase('tr-TR').includes($('filter').value.toLocaleLowerCase('tr-TR'))).slice(0,30).map(t=>{const row=document.createElement('li');row.textContent=t.label+' · '+money(t.amount)+' · '+new Date(t.date).toLocaleString('tr-TR');return row;}));
@@ -23,7 +24,7 @@ $('transaction').addEventListener('submit',e=>{
  let next;try{next=nextBalance(state.balance,amount,kind,spent);}catch(e){$('status').textContent=e.message==='Daily limit'?'Günlük işlem limiti aşıldı.':'Geçersiz tutar veya yetersiz bakiye.';return;}
  const updated={balance:next,history:[{label:deposit?'Para yatırma':kind==='transfer'?'Transfer: '+$('recipient').value.trim():'Para çekme',amount,date:new Date().toISOString()},...state.history]};
  try{localStorage.setItem(key(),JSON.stringify(updated));}catch{$('status').textContent='İşlem kaydedilemedi.';return;}
- state=updated;render();$('status').textContent='İşlem tamamlandı.';e.target.reset();$('recipient-field').hidden=true;
+ state=updated;notify('İşlem tamamlandı: '+money(amount));render();$('status').textContent='İşlem tamamlandı.';e.target.reset();$('recipient-field').hidden=true;
 });
 $('theme').onclick=()=>document.body.classList.toggle('dark');
 
@@ -34,7 +35,7 @@ $('receipt').onclick=()=>{if(!state.history.length){$('status').textContent='Hen
 $('filter').oninput=render;
 let frozen=false;try{frozen=localStorage.getItem('ec-card-frozen')==='true';}catch{}
 function renderCard(){$('card-status').textContent=frozen?'Kart donduruldu':'Kart aktif';}
-$('freeze').onclick=()=>{try{localStorage.setItem('ec-card-frozen',String(!frozen));frozen=!frozen;renderCard();}catch{$('card-status').textContent='Kart durumu kaydedilemedi.';}};
+$('freeze').onclick=()=>{try{localStorage.setItem('ec-card-frozen',String(!frozen));frozen=!frozen;renderCard();notify(frozen?'Kart donduruldu':'Kart yeniden açıldı');}catch{$('card-status').textContent='Kart durumu kaydedilemedi.';}};
 renderCard();
 $('csv').onclick=()=>{const cell=v=>'"'+String(v).replace(/"/g,'""')+'"';const csv=['Tarih,Islem,Tutar TRY',...state.history.map(t=>[cell(t.date),cell(t.label), (t.amount/100).toFixed(2)].join(','))].join('\r\n');const url=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='ec-demo-ekstre.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 
@@ -43,3 +44,6 @@ $('reset').onclick=()=>{if(!confirm('Tüm demo işlemleri silinsin mi?'))return;
 $('account').onchange=()=>{account=$('account').value;state=account==='checking'?initial():{balance:0,history:[]};try{const saved=JSON.parse(localStorage.getItem(key()));if(saved&&Number.isSafeInteger(saved.balance)&&saved.balance>=0&&Array.isArray(saved.history))state=saved;}catch{}$('filter').value='';$('status').textContent='';render();};
 try{document.body.classList.toggle('dark',localStorage.getItem('ec-theme')==='dark');}catch{}
 $('theme').onclick=()=>{const dark=document.body.classList.toggle('dark');try{localStorage.setItem('ec-theme',dark?'dark':'light');}catch{}};
+
+function notify(message){const li=document.createElement('li');li.textContent=new Date().toLocaleTimeString('tr-TR')+' · '+message;const list=$('notifications-list');list.prepend(li);while(list.children.length>10)list.lastElementChild.remove();}
+function renderAnalytics(){const days=Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return {date:d,amount:state.history.filter(t=>new Date(t.date).toDateString()===d.toDateString()).reduce((a,t)=>a+t.amount,0)};});const max=Math.max(1,...days.map(d=>d.amount));$('chart').replaceChildren(...days.map(d=>{const item=document.createElement('div');item.className='chart-item';const bar=document.createElement('div');bar.className='chart-bar';bar.style.height=Math.max(2,d.amount/max*100)+'%';bar.title=money(d.amount);const track=document.createElement('div');track.className='chart-track';track.append(bar);const label=document.createElement('small');label.textContent=d.date.toLocaleDateString('tr-TR',{weekday:'short'});item.append(track,label);return item;}));$('chart').setAttribute('aria-label',days.map(d=>d.date.toLocaleDateString('tr-TR')+': '+money(d.amount)).join('; '));}
