@@ -16,8 +16,9 @@ $('transaction').addEventListener('submit',e=>{
  if(!/^\d{1,9}(\.\d{1,2})?$/.test(raw)){ $('status').textContent='Geçerli bir tutar girin.';return;}
  const [whole,fraction='']=raw.split('.');const amount=Number(whole)*100+Number(fraction.padEnd(2,'0'));
  const kind=$('type').value; const deposit=kind==='deposit'; if(kind==='transfer' && !/^[A-Za-z0-9-]{4,30}$/.test($('recipient').value.trim())){ $('status').textContent='Geçerli demo alıcı kodu girin.';return;}const next=state.balance+(deposit?amount:-amount);
+ const today=new Date().toDateString();const spent=state.history.filter(t=>t.label!=='Para yatırma'&&new Date(t.date).toDateString()===today).reduce((a,t)=>a+t.amount,0);if(!deposit&&spent+amount>2500000){$('status').textContent='Günlük 25.000 TL işlem limiti aşıldı.';return;}
  if(amount<=0 || next<0 || !Number.isSafeInteger(next)){ $('status').textContent='Geçersiz tutar veya yetersiz bakiye.';return;}
- const updated={balance:next,history:[{label:deposit?'Para yatırma':kind==='transfer'?'Transfer: '+$('recipient').value.trim():'Para çekme',amount,date:new Date().toISOString()},...state.history].slice(0,500)};
+ const updated={balance:next,history:[{label:deposit?'Para yatırma':kind==='transfer'?'Transfer: '+$('recipient').value.trim():'Para çekme',amount,date:new Date().toISOString()},...state.history]};
  try{localStorage.setItem('ec-bank-v2',JSON.stringify(updated));}catch{$('status').textContent='İşlem kaydedilemedi.';return;}
  state=updated;render();$('status').textContent='İşlem tamamlandı.';e.target.reset();$('recipient-field').hidden=true;
 });
@@ -33,3 +34,5 @@ function renderCard(){$('card-status').textContent=frozen?'Kart donduruldu':'Kar
 $('freeze').onclick=()=>{try{localStorage.setItem('ec-card-frozen',String(!frozen));frozen=!frozen;renderCard();}catch{$('card-status').textContent='Kart durumu kaydedilemedi.';}};
 renderCard();
 $('csv').onclick=()=>{const cell=v=>'"'+String(v).replace(/"/g,'""')+'"';const csv=['Tarih,Islem,Tutar TRY',...state.history.map(t=>[cell(t.date),cell(t.label), (t.amount/100).toFixed(2)].join(','))].join('\r\n');const url=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='ec-demo-ekstre.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+
+$('reset').onclick=()=>{if(!confirm('Tüm demo işlemleri silinsin mi?'))return;try{localStorage.setItem('ec-bank-v2',JSON.stringify(initial()));localStorage.removeItem('ec-card-frozen');state=initial();frozen=false;$('filter').value='';$('status').textContent='';$('quote').textContent='';render();renderCard();$('notice').textContent='Demo verileri sıfırlandı.';}catch{$('notice').textContent='Sıfırlama tamamlanamadı.';}};
