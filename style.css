@@ -159,3 +159,5 @@ body.dark #dashboard .settings p{color:#b7c8d8}
 .category-row{display:grid;grid-template-columns:1fr auto;gap:8px;margin:14px 0;font-size:13px}.category-row progress{grid-column:1/-1;width:100%;height:10px;accent-color:#087e82}.category-row strong{font-variant-numeric:tabular-nums}
 
 #budget-form{display:grid;gap:8px}#budget-progress{width:100%;height:14px;accent-color:#087e82}#budget-summary{font-size:13px;font-weight:700;overflow-wrap:anywhere}
+
+.monthly-row{display:grid;gap:5px;padding:12px 0;border-bottom:1px solid var(--line);font-size:12px}.monthly-row progress{width:100%;height:9px;accent-color:#087e82}.monthly-row progress.expense{accent-color:#c17b42}
