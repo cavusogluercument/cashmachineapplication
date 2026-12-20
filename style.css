@@ -2,3 +2,5 @@
 .virtual-card{background:linear-gradient(130deg,#12263e,#087e82);color:white;border-radius:18px;padding:24px;min-height:150px}.virtual-card p{font-size:clamp(16px,3vw,25px);letter-spacing:2px}meter{width:100%;height:18px}#csv{margin:12px 0}#history{max-height:360px;overflow:auto}
 
 nav{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px}nav a{padding:10px 14px;border-radius:10px;background:#10263e;color:white;text-decoration:none}nav a:focus-visible{outline:3px solid #f5a623}.settings{margin-top:20px}section[id]{scroll-margin-top:20px}
+
+.chart{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin:20px 0}.chart-item{text-align:center;min-width:0}.chart-track{height:120px;background:#879bb326;border-radius:8px;display:flex;align-items:flex-end;overflow:hidden}.chart-bar{width:100%;background:#087e82;border-radius:6px 6px 0 0}.chart-item small{display:block;margin-top:8px}.chart-legend{font-size:13px}nav{position:sticky;top:0;z-index:2;padding:10px 0;background:inherit}header small{font-size:14px;font-weight:400}#overview select{max-width:320px;background:#10263e;color:white}#notifications-list:empty:after{content:'Henüz bildirim yok.'}
