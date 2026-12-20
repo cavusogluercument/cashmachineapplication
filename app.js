@@ -2,8 +2,10 @@ import {parseAmount,nextBalance,loanPayment} from './bank-core.mjs';
 const $ = id => document.getElementById(id);
 const money = n => new Intl.NumberFormat('tr-TR',{style:'currency',currency:'TRY'}).format(n/100);
 const initial = () => ({balance:10000000,history:[]});
+let account='checking';
+const key=()=>account==='checking'?'ec-bank-v2':'ec-bank-savings-v2';
 let state=initial();
-try { const saved=JSON.parse(localStorage.getItem('ec-bank-v2')); if(saved && Number.isSafeInteger(saved.balance) && saved.balance>=0 && Array.isArray(saved.history)) state=saved; } catch {}
+try { const saved=JSON.parse(localStorage.getItem(key())); if(saved && Number.isSafeInteger(saved.balance) && saved.balance>=0 && Array.isArray(saved.history)) state=saved; } catch {}
 function render(){
  const income=state.history.filter(t=>t.label==='Para yatırma').reduce((a,t)=>a+t.amount,0);const expense=state.history.filter(t=>t.label!=='Para yatırma').reduce((a,t)=>a+t.amount,0);$('income').textContent=money(income);$('expense').textContent=money(expense);$('income-bar').value=income/(income+expense||1);$('expense-bar').value=expense/(income+expense||1);
  $('balance').textContent=money(state.balance);
@@ -16,10 +18,11 @@ $('transaction').addEventListener('submit',e=>{
  const amount=parseAmount($('amount').value);const kind=$('type').value;const deposit=kind==='deposit';
  if(amount===null){$('status').textContent='Geçerli bir tutar girin.';return;}
  if(kind==='transfer'&&!/^[A-Za-z0-9-]{4,30}$/.test($('recipient').value.trim())){$('status').textContent='Geçerli demo alıcı kodu girin.';return;}
- const today=new Date().toDateString();const spent=state.history.filter(t=>t.label!=='Para yatırma'&&new Date(t.date).toDateString()===today).reduce((a,t)=>a+t.amount,0);
+ const today=new Date().toDateString();let other=[];try{const saved=JSON.parse(localStorage.getItem(account==='checking'?'ec-bank-savings-v2':'ec-bank-v2'));if(Array.isArray(saved?.history))other=saved.history;}catch{}
+ const spent=[...state.history,...other].filter(t=>t.label!=='Para yatırma'&&new Date(t.date).toDateString()===today).reduce((a,t)=>a+t.amount,0);
  let next;try{next=nextBalance(state.balance,amount,kind,spent);}catch(e){$('status').textContent=e.message==='Daily limit'?'Günlük işlem limiti aşıldı.':'Geçersiz tutar veya yetersiz bakiye.';return;}
  const updated={balance:next,history:[{label:deposit?'Para yatırma':kind==='transfer'?'Transfer: '+$('recipient').value.trim():'Para çekme',amount,date:new Date().toISOString()},...state.history]};
- try{localStorage.setItem('ec-bank-v2',JSON.stringify(updated));}catch{$('status').textContent='İşlem kaydedilemedi.';return;}
+ try{localStorage.setItem(key(),JSON.stringify(updated));}catch{$('status').textContent='İşlem kaydedilemedi.';return;}
  state=updated;render();$('status').textContent='İşlem tamamlandı.';e.target.reset();$('recipient-field').hidden=true;
 });
 $('theme').onclick=()=>document.body.classList.toggle('dark');
@@ -35,4 +38,8 @@ $('freeze').onclick=()=>{try{localStorage.setItem('ec-card-frozen',String(!froze
 renderCard();
 $('csv').onclick=()=>{const cell=v=>'"'+String(v).replace(/"/g,'""')+'"';const csv=['Tarih,Islem,Tutar TRY',...state.history.map(t=>[cell(t.date),cell(t.label), (t.amount/100).toFixed(2)].join(','))].join('\r\n');const url=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='ec-demo-ekstre.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 
-$('reset').onclick=()=>{if(!confirm('Tüm demo işlemleri silinsin mi?'))return;try{localStorage.setItem('ec-bank-v2',JSON.stringify(initial()));localStorage.removeItem('ec-card-frozen');state=initial();frozen=false;$('filter').value='';$('status').textContent='';$('quote').textContent='';render();renderCard();$('notice').textContent='Demo verileri sıfırlandı.';}catch{$('notice').textContent='Sıfırlama tamamlanamadı.';}};
+$('reset').onclick=()=>{if(!confirm('Tüm demo işlemleri silinsin mi?'))return;try{localStorage.setItem('ec-bank-v2',JSON.stringify(initial()));localStorage.setItem('ec-bank-savings-v2',JSON.stringify({balance:0,history:[]}));localStorage.removeItem('ec-card-frozen');state=account==='checking'?initial():{balance:0,history:[]};frozen=false;$('filter').value='';$('status').textContent='';$('quote').textContent='';render();renderCard();$('notice').textContent='Demo verileri sıfırlandı.';}catch{$('notice').textContent='Sıfırlama tamamlanamadı.';}};
+
+$('account').onchange=()=>{account=$('account').value;state=account==='checking'?initial():{balance:0,history:[]};try{const saved=JSON.parse(localStorage.getItem(key()));if(saved&&Number.isSafeInteger(saved.balance)&&saved.balance>=0&&Array.isArray(saved.history))state=saved;}catch{}$('filter').value='';$('status').textContent='';render();};
+try{document.body.classList.toggle('dark',localStorage.getItem('ec-theme')==='dark');}catch{}
+$('theme').onclick=()=>{const dark=document.body.classList.toggle('dark');try{localStorage.setItem('ec-theme',dark?'dark':'light');}catch{}};
