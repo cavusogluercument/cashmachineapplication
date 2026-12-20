@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.0
+
+- Final package version prepared after successful release candidate validation (Banking #75 and Browser #53).
+- GitHub Release publication is a separate manual step.
+
 ## 2.0.0-rc.1
 
 - Original E&C logo, premium landing and responsive dashboard.
