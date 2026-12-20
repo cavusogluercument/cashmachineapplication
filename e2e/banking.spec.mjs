@@ -54,3 +54,29 @@ test('English language and persistence',async({page})=>{
  await page.reload();
  await expect(page.locator('html')).toHaveAttribute('lang','en');
 });
+
+test('budget, receipt and card renewal',async({page})=>{
+ await page.goto('/');
+ await page.locator('#login button').click();
+ await page.locator('#budget-amount').fill('1000');
+ await page.locator('#budget-form button').click();
+ await page.locator('[data-kind="withdraw"]').click();
+ await page.locator('#amount').fill('200');
+ await page.locator('#transaction button').click();
+ await expect(page.locator('#budget-summary')).toContainText('800,00');
+ await expect(page.locator('#spending-categories')).toContainText('200,00');
+ await expect(page.locator('#monthly-report')).toContainText('200,00');
+ await page.locator('#history .history-detail').first().click();
+ await expect(page.locator('#receipt-dialog')).toBeVisible();
+ await expect(page.locator('#receipt-amount')).toContainText('200,00');
+ await page.locator('#receipt-close').click();
+ const previous=await page.locator('#card-number').textContent();
+ page.once('dialog',d=>d.accept());
+ await page.locator('#renew-card').click();
+ await expect(page.locator('#card-number')).not.toHaveText(previous);
+ const renewed=await page.locator('#card-number').textContent();
+ await page.reload();
+ await page.locator('#login button').click();
+ await expect(page.locator('#card-number')).toHaveText(renewed);
+ await expect(page.locator('#budget-summary')).toContainText('800,00');
+});
